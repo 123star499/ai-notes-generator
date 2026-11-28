@@ -12,6 +12,7 @@ export default function Dashboard() {
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("Intermediate");
   const [format, setFormat] = useState("bullet-points");
+  const [language, setLanguage] = useState("English");
   const [loading, setLoading] = useState(false);
 
   // App States
@@ -68,7 +69,11 @@ export default function Dashboard() {
 
     try {
       const res = await API.post("/notes/generate", {
-        topic: `${topic.trim()} (Target Level: ${difficulty})`,
+        topic: `${topic.trim()} (Target Level: ${difficulty}, Output Language: ${language}${
+          language === "Hindi"
+            ? " - Write detailed explanation in clean Hindi (Devanagari script) keeping standard technical terms in English"
+            : ""
+        })`,
         format
       });
 
@@ -182,7 +187,7 @@ export default function Dashboard() {
     printWindow.print();
   };
 
-  // Text-To-Speech Player
+  // Text-To-Speech Player (Auto-detects Hindi & English)
   const toggleSpeech = () => {
     if (!("speechSynthesis" in window)) {
       alert("Text-to-speech is not supported in this browser.");
@@ -196,6 +201,7 @@ export default function Dashboard() {
       const cleanText = activeNote.content.replace(/[#*`_-]/g, "");
       const utterance = new SpeechSynthesisUtterance(cleanText);
       utterance.rate = 0.95;
+      utterance.lang = /[\u0900-\u097F]/.test(cleanText) ? "hi-IN" : "en-US";
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
       window.speechSynthesis.speak(utterance);
@@ -290,8 +296,9 @@ export default function Dashboard() {
                 </div>
               </div>
 
+              {/* Difficulty, Format & Language Selectors */}
               <div className="row g-2 mb-4">
-                <div className="col-6">
+                <div className="col-12 col-sm-4">
                   <label className="form-label fw-semibold small text-muted">Difficulty</label>
                   <select
                     className="form-select rounded-3 small"
@@ -305,7 +312,7 @@ export default function Dashboard() {
                   </select>
                 </div>
 
-                <div className="col-6">
+                <div className="col-12 col-sm-4">
                   <label className="form-label fw-semibold small text-muted">Format</label>
                   <select
                     className="form-select rounded-3 small"
@@ -317,6 +324,19 @@ export default function Dashboard() {
                     <option value="detailed-summary">Detailed Guide</option>
                     <option value="exam-prep">Exam Q&A</option>
                     <option value="mcq">Practice MCQs</option>
+                  </select>
+                </div>
+
+                <div className="col-12 col-sm-4">
+                  <label className="form-label fw-semibold small text-muted">Language</label>
+                  <select
+                    className="form-select rounded-3 small"
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    disabled={loading}
+                  >
+                    <option value="English">English</option>
+                    <option value="Hindi">हिंदी (Hindi)</option>
                   </select>
                 </div>
               </div>

@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import "./App.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Login from "./pages/Login";
@@ -11,7 +12,7 @@ function App() {
   const isAuthenticated = !!localStorage.getItem("token");
 
   return (
-    <div className="d-flex flex-column min-vh-100 bg-light">
+    <div className="d-flex flex-column min-vh-100 bg-body-tertiary text-body">
       <Navbar />
 
       <main className="flex-grow-1">

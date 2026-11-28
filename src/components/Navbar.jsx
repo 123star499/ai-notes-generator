@@ -6,7 +6,7 @@ function Navbar() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const [isNavOpen, setIsNavOpen] = useState(false);
-  
+
   // Theme State
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("app_theme") || "light";
@@ -28,16 +28,18 @@ function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg border-bottom shadow-sm sticky-top bg-body">
+    <nav className="navbar navbar-expand-lg border-bottom shadow-sm sticky-top edu-navbar">
       <div className="container py-1">
 
-        {/* Logo */}
-        <Link 
-          className="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2 text-body" 
+        {/* Brand Logo */}
+        <Link
+          className="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2 text-body"
           to={user ? "/dashboard" : "/login"}
           onClick={() => setIsNavOpen(false)}
         >
-          <span>🧠</span>
+          <span className="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary bg-opacity-10 px-2 py-1 fs-5">
+            🧠
+          </span>
           <span>
             Edu<span className="text-primary">AI</span>
           </span>
@@ -45,7 +47,7 @@ function Navbar() {
 
         {/* Mobile Hamburger Button */}
         <button
-          className="navbar-toggler"
+          className="navbar-toggler border-0 shadow-none"
           type="button"
           onClick={() => setIsNavOpen(!isNavOpen)}
           aria-expanded={isNavOpen}
@@ -56,12 +58,11 @@ function Navbar() {
 
         {/* Collapsible Menu */}
         <div className={`collapse navbar-collapse ${isNavOpen ? "show" : ""}`}>
-          
           <ul className="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
             {user && (
               <li className="nav-item">
-                <Link 
-                  className="nav-link fw-semibold text-body" 
+                <Link
+                  className="nav-link fw-semibold text-body px-3 rounded-pill"
                   to="/dashboard"
                   onClick={() => setIsNavOpen(false)}
                 >
@@ -72,12 +73,12 @@ function Navbar() {
           </ul>
 
           <div className="d-flex align-items-center gap-2 mt-2 mt-lg-0">
-            
-            {/* Theme Toggle Button (हमेशा Navbar में दिखेगा) */}
+            {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
               type="button"
-              className="btn btn-sm btn-outline-secondary rounded-pill px-3 me-2"
+              className="btn btn-sm btn-outline-secondary rounded-pill px-3 me-1 fw-medium"
+              title="Switch Light / Dark Theme"
             >
               {theme === "light" ? "🌙 Dark" : "☀️ Light"}
             </button>
@@ -87,25 +88,25 @@ function Navbar() {
                 <span className="text-muted small">
                   Hi, <strong className="text-body">{user.name}</strong>
                 </span>
-                <button 
-                  onClick={handleLogout} 
-                  className="btn btn-outline-danger btn-sm px-3 shadow-sm rounded-pill"
+                <button
+                  onClick={handleLogout}
+                  className="btn btn-outline-danger btn-sm px-3 shadow-sm rounded-pill fw-medium"
                 >
                   Logout
                 </button>
               </div>
             ) : (
               <div className="d-flex gap-2">
-                <Link 
-                  to="/login" 
-                  className="btn btn-outline-primary px-3 rounded-pill"
+                <Link
+                  to="/login"
+                  className="btn btn-outline-primary btn-sm px-3 py-2 rounded-pill fw-medium"
                   onClick={() => setIsNavOpen(false)}
                 >
                   Login
                 </Link>
-                <Link 
-                  to="/register" 
-                  className="btn btn-primary px-3 rounded-pill"
+                <Link
+                  to="/register"
+                  className="btn btn-edu-primary btn-sm px-3 py-2 rounded-pill shadow-sm"
                   onClick={() => setIsNavOpen(false)}
                 >
                   Get Started
@@ -113,8 +114,8 @@ function Navbar() {
               </div>
             )}
           </div>
-
         </div>
+
       </div>
     </nav>
   );

@@ -32,76 +32,137 @@ export default function Login() {
   };
 
   return (
-    <div className="container py-5" style={{ maxWidth: "450px" }}>
-      {/* bg-body क्लास से यह कार्ड डार्क मोड में अपने आप डार्क हो जाएगा */}
-      <div className="card shadow-sm p-4 border rounded-4 bg-body">
-        <div className="text-center mb-4">
-          <div className="fs-1 mb-1">🔐</div>
-          <h3 className="fw-bold text-primary mb-1">Welcome Back</h3>
-          <p className="text-muted small">Sign in to access your saved notes</p>
-        </div>
-
-        {error && <div className="alert alert-danger py-2 rounded-3 small">{error}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label small fw-semibold">Email Address</label>
-            <input
-              type="email"
-              name="email"
-              required
-              className="form-control rounded-3"
-              placeholder="name@example.com"
-              value={formData.email}
-              onChange={handleChange}
-            />
+    <div className="container py-4 py-lg-5 min-vh-100 d-flex align-items-center">
+      <div className="row g-0 w-100 shadow-lg rounded-4 overflow-hidden edu-card bg-body">
+        
+        {/* Left Branding & Features Panel (Desktop पर दिखेगा) */}
+        <div className="col-lg-6 d-none d-lg-flex flex-column justify-content-between p-5 text-white auth-brand-panel">
+          <div className="position-relative z-1">
+            <span className="badge rounded-pill px-3 py-2 mb-3 auth-feature-pill fw-medium">
+              ✨ AI-Powered Study Companion
+            </span>
+            <h2 className="display-6 fw-bold mb-3">
+              Turn Complex Topics into Exam-Ready Notes in Seconds.
+            </h2>
+            <p className="text-white-50 mb-4 fs-6">
+              Generate structured summaries, bullet points, formulas, and practice MCQs tailored to your learning level.
+            </p>
           </div>
 
-          <div className="mb-3">
-            <label className="form-label small fw-semibold">Password</label>
-            <div className="input-group">
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                required
-                className="form-control rounded-start-3"
-                placeholder="••••••••"
-                value={formData.password}
-                onChange={handleChange}
-              />
-              <button
-                type="button"
-                className="btn btn-outline-secondary rounded-end-3"
-                onClick={() => setShowPassword(!showPassword)}
-                title="Toggle password visibility"
-              >
-                {showPassword ? "🙈" : "👁️"}
-              </button>
+          <div className="position-relative z-1 d-flex flex-column gap-3 my-3">
+            <div className="p-3 rounded-3 auth-feature-pill d-flex align-items-center gap-3">
+              <span className="fs-4">⚡</span>
+              <div>
+                <h6 className="fw-bold mb-0">Instant AI Synthesis</h6>
+                <small className="text-white-50">Beginner to Advanced difficulty modes</small>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-3 auth-feature-pill d-flex align-items-center gap-3">
+              <span className="fs-4">📄</span>
+              <div>
+                <h6 className="fw-bold mb-0">Multi-Format Export & Audio</h6>
+                <small className="text-white-50">Listen aloud or export as PDF, DOCX & TXT</small>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-3 auth-feature-pill d-flex align-items-center gap-3">
+              <span className="fs-4">☁️</span>
+              <div>
+                <h6 className="fw-bold mb-0">Cloud Synced Workspace</h6>
+                <small className="text-white-50">Access your saved study library anywhere</small>
+              </div>
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary w-100 py-2 rounded-3 fw-semibold shadow-sm mt-2"
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                Logging in...
-              </>
-            ) : (
-              "Sign In"
-            )}
-          </button>
-        </form>
+          <div className="position-relative z-1 pt-3 border-top border-white border-opacity-25">
+            <small className="text-white-50">Built for smart learners • EduAI Workspace</small>
+          </div>
+        </div>
 
-        <p className="text-center mt-4 mb-0 text-muted small">
-          Don't have an account?{" "}
-          <Link to="/register" className="fw-semibold text-primary text-decoration-none">
-            Sign Up
-          </Link>
-        </p>
+        {/* Right Login Form Panel */}
+        <div className="col-lg-6 p-4 p-sm-5 d-flex flex-column justify-content-center bg-body">
+          <div className="mx-auto w-100" style={{ maxWidth: "400px" }}>
+            <div className="text-center text-lg-start mb-4">
+              <div className="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary bg-opacity-10 text-primary p-2 mb-3 fs-3">
+                🔐
+              </div>
+              <h3 className="fw-bold mb-1">Welcome Back</h3>
+              <p className="text-muted small">Enter your credentials to access your workspace</p>
+            </div>
+
+            {error && (
+              <div className="alert alert-danger py-2 px-3 rounded-3 small d-flex align-items-center gap-2">
+                <span>⚠️</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit}>
+              <div className="mb-3">
+                <label className="form-label small fw-semibold">Email Address</label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  className="form-control form-control-lg fs-6 rounded-3"
+                  placeholder="name@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="mb-4">
+                <div className="d-flex justify-content-between align-items-center mb-1">
+                  <label className="form-label small fw-semibold mb-0">Password</label>
+                </div>
+                <div className="input-group">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    required
+                    className="form-control form-control-lg fs-6 rounded-start-3"
+                    placeholder="••••••••"
+                    value={formData.password}
+                    onChange={handleChange}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary rounded-end-3 px-3"
+                    onClick={() => setShowPassword(!showPassword)}
+                    title="Toggle password visibility"
+                  >
+                    {showPassword ? "🙈" : "👁️"}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="btn btn-edu-primary w-100 py-2.5 rounded-3 shadow-sm"
+                style={{ padding: "11px" }}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                    Signing in...
+                  </>
+                ) : (
+                  "Sign In to Workspace →"
+                )}
+              </button>
+            </form>
+
+            <p className="text-center mt-4 mb-0 text-muted small">
+              Don't have an account?{" "}
+              <Link to="/register" className="fw-semibold text-primary text-decoration-none">
+                Create Free Account
+              </Link>
+            </p>
+          </div>
+        </div>
+
       </div>
     </div>
   );

@@ -2,55 +2,65 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
-  margin: 0;
-  background-color: #f8f9fa;
-  font-family: Arial, Helvetica, sans-serif;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-* {
-  box-sizing: border-box;
+body {
+  margin: 0;
+  /* Bootstrap 5 की थीम के हिसाब से ऑटो-बैकग्राउंड */
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font-family: inherit;
 }
 
-.card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  transform: translateY(-2px);
-}
-
-.navbar-brand {
-  letter-spacing: -0.5px;
-}
-
+/* Smooth Input Focus */
 .form-control:focus,
 .form-select:focus {
-  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.18);
 }
 
-/* Light Mode Default */
-.theme-navbar {
-  background-color: #ffffff;
-  border-color: #e5e7eb;
-}
-.logo-text, .nav-link-custom, .user-greeting {
-  color: #111827 !important;
+/* Auth Split-Screen Gradient Background */
+.auth-brand-panel {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+  position: relative;
+  overflow: hidden;
 }
 
-/* Dark Mode Active (जब <html> या <body> पर .dark क्लास हो) */
-.dark .theme-navbar {
-  background-color: #18181b !important; /* Zinc Dark */
-  border-color: #27272a !important;
+.auth-brand-panel::before {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: -15%;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+  border-radius: 50%;
 }
-.dark .logo-text, 
-.dark .nav-link-custom, 
-.dark .user-greeting {
-  color: #f4f4f5 !important; /* White / Light gray */
+
+.auth-brand-panel::after {
+  content: "";
+  position: absolute;
+  bottom: -15%;
+  right: -10%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.auth-feature-pill {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }

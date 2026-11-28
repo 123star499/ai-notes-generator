@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import API from "../api";
 import { AuthContext } from "../context/AuthContext";
@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const utteranceRef = useRef(null);
 
   const suggestions = [
     "Operating System Process Scheduling",
@@ -187,7 +188,7 @@ export default function Dashboard() {
     printWindow.print();
   };
 
-  // Text-To-Speech Player (Auto-detects Hindi & English)
+  // Text-To-Speech Player (Auto-detects Hindi & English with voice loading + fallback)
   const toggleSpeech = () => {
     if (!("speechSynthesis" in window)) {
       alert("Text-to-speech is not supported in this browser.");
@@ -197,15 +198,60 @@ export default function Dashboard() {
     if (isSpeaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(false);
-    } else {
-      const cleanText = activeNote.content.replace(/[#*`_-]/g, "");
+      return;
+    }
+
+    if (!activeNote?.content) return;
+
+    const cleanText = activeNote.content
+      .replace(/[#*`>_~-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleanText) return;
+
+    const startSpeaking = () => {
+      window.speechSynthesis.cancel();
+
       const utterance = new SpeechSynthesisUtterance(cleanText);
+      utteranceRef.current = utterance;
+
+      const isHindi = /[\u0900-\u097F]/.test(cleanText);
+      const voices = window.speechSynthesis.getVoices();
+
+      if (isHindi) {
+        utterance.lang = "hi-IN";
+        const hindiVoice =
+          voices.find((v) => v.lang === "hi-IN") ||
+          voices.find((v) => v.lang.toLowerCase().startsWith("hi")) ||
+          voices.find((v) => v.name.toLowerCase().includes("hindi"));
+
+        if (hindiVoice) {
+          utterance.voice = hindiVoice;
+        } else {
+          const indianEngVoice = voices.find((v) => v.lang === "en-IN");
+          if (indianEngVoice) utterance.voice = indianEngVoice;
+        }
+      } else {
+        utterance.lang = "en-US";
+        const engVoice =
+          voices.find((v) => v.lang === "en-IN") ||
+          voices.find((v) => v.lang.startsWith("en"));
+        if (engVoice) utterance.voice = engVoice;
+      }
+
       utterance.rate = 0.95;
-      utterance.lang = /[\u0900-\u097F]/.test(cleanText) ? "hi-IN" : "en-US";
       utterance.onend = () => setIsSpeaking(false);
       utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
+
       setIsSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = startSpeaking;
+    } else {
+      startSpeaking();
     }
   };
 

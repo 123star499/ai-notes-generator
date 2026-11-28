@@ -1,7 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const nodemailer = require("nodemailer");
 const db = require("../db");
 const verifyToken = require("../middleware/authMiddleware");
 
@@ -9,35 +8,45 @@ const router = express.Router();
 
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-// Nodemailer Transporter (Gmail SMTP)
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
-// 6-Digit OTP Generator & Email Helper
+// 6-Digit OTP Email Helper via Brevo HTTP API (Works seamlessly on Render)
 const sendVerificationEmail = async (email, name, otp) => {
-  const mailOptions = {
-    from: `"EduAI Workspace" <${process.env.EMAIL_USER}>`,
-    to: email,
-    subject: `${otp} is your EduAI verification code`,
-    html: `
-      <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-        <h2 style="color: #4f46e5; margin-bottom: 8px;">🧠 EduAI Verification</h2>
-        <p style="color: #374151; font-size: 15px;">Hi <strong>${name}</strong>,</p>
-        <p style="color: #374151; font-size: 15px;">Use the 6-digit OTP below to verify your email address and activate your workspace:</p>
-        <div style="background: #f3f4f6; padding: 16px; text-align: center; border-radius: 8px; margin: 20px 0;">
-          <span style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #111827;">${otp}</span>
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": process.env.BREVO_API_KEY,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      sender: {
+        name: "EduAI Workspace",
+        email: process.env.EMAIL_USER,
+      },
+      to: [
+        {
+          email: email,
+          name: name,
+        },
+      ],
+      subject: `${otp} is your EduAI verification code`,
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+          <h2 style="color: #4f46e5; margin-bottom: 8px;">🧠 EduAI Verification</h2>
+          <p style="color: #374151; font-size: 15px;">Hi <strong>${name}</strong>,</p>
+          <p style="color: #374151; font-size: 15px;">Use the 6-digit OTP below to verify your email address and activate your workspace:</p>
+          <div style="background: #f3f4f6; padding: 16px; text-align: center; border-radius: 8px; margin: 20px 0;">
+            <span style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #111827;">${otp}</span>
+          </div>
+          <p style="color: #6b7280; font-size: 13px;">This code is valid for <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
         </div>
-        <p style="color: #6b7280; font-size: 13px;">This code is valid for <strong>10 minutes</strong>. If you didn't request this, you can safely ignore this email.</p>
-      </div>
-    `,
-  };
+      `,
+    }),
+  });
 
-  await transporter.sendMail(mailOptions);
+  if (!response.ok) {
+    const errorData = await response.text();
+    throw new Error(`Brevo API Error: ${errorData}`);
+  }
 };
 
 // 1. Register Route (Sends OTP)
@@ -75,11 +84,10 @@ router.post("/register", async (req, res) => {
     );
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
     const passwordHash = await bcrypt.hash(password, 12);
 
     if (existingUsers.length > 0) {
-      // अगर यूज़र पहले से वेरिफाइड है तो रोकें
       if (existingUsers[0].is_verified) {
         return res.status(409).json({
           success: false,
@@ -87,7 +95,6 @@ router.post("/register", async (req, res) => {
         });
       }
 
-      // अगर यूज़र ने पहले रजिस्टर किया था पर OTP वेरिफाई नहीं किया था, तो नया OTP भेजें
       await db.query(
         "UPDATE users SET name = ?, password = ?, verification_otp = ?, otp_expires_at = ? WHERE email = ?",
         [name, passwordHash, otp, otpExpiresAt, email]

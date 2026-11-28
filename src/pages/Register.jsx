@@ -95,12 +95,13 @@ export default function Register() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} autoComplete="off">
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Full Name</label>
                 <input
                   type="text"
                   name="name"
+                  autoComplete="off"
                   required
                   className="form-control form-control-lg fs-6 rounded-3"
                   placeholder="e.g. Arjun Singh"
@@ -128,6 +129,7 @@ export default function Register() {
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
+                    autoComplete="new-password"
                     required
                     minLength={8}
                     className="form-control form-control-lg fs-6 rounded-start-3"

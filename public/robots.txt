@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ai-notes-generator-seven.vercel.app/sitemap.xmlss
